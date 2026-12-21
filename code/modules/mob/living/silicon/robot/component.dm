@@ -291,6 +291,10 @@
 	desc = "A modular, hydraulic actuator used by exosuits and robots alike for movement and manipulation."
 	icon_state = "motor"
 	icon_state_broken = "motor_broken"
+	var/tier = 1
+	var/move_delay_reduction = 0
+	var/melee_damage_bonus = 0
+	var/action_delay_reduction = 0
 
 /obj/item/robot_parts/robot_component/armor
 	name = "armor plating"

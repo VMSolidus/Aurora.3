@@ -12,6 +12,17 @@
 	var/melee_damage = 20
 	var/action_delay = 15
 	var/obj/item/robot_parts/robot_component/actuator/motivator
+	/// Optional side restriction (MECH_LOC_LEFT_ARM, MECH_LOC_RIGHT_ARM, or null for universal).
+	var/limb_side = null
+
+/obj/item/mech_component/manipulators/proc/get_side_hardpoints(side)
+	var/list/result = list()
+	for(var/hp in has_hardpoints)
+		if(side == MECH_LOC_LEFT_ARM && (hp == HARDPOINT_LEFT_HAND || hp == HARDPOINT_LEFT_SHOULDER))
+			result += hp
+		else if(side == MECH_LOC_RIGHT_ARM && (hp == HARDPOINT_RIGHT_HAND || hp == HARDPOINT_RIGHT_SHOULDER))
+			result += hp
+	return result
 
 /obj/item/mech_component/manipulators/Destroy()
 	QDEL_NULL(motivator)
@@ -42,6 +53,8 @@
 
 /obj/item/mech_component/manipulators/prebuild()
 	motivator = new(src)
+	if(!mech_armor)
+		mech_armor = new(src)
 
 /obj/item/mech_component/manipulators/attackby(obj/item/attacking_item, mob/user)
 	if(istype(attacking_item, /obj/item/robot_parts/robot_component/actuator))
@@ -54,4 +67,5 @@
 		return ..()
 
 /obj/item/mech_component/manipulators/update_components()
+	. = ..()
 	motivator = locate() in src

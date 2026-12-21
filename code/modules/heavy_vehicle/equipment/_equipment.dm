@@ -19,6 +19,12 @@
 	var/require_adjacent = TRUE
 	var/active = FALSE //For gear that has an active state (ie, floodlights)
 	var/list/module_hints = list()
+	/// Path to Bitchin' Betty voiceline played when this equipment is destroyed.
+	var/betty_destroyed_sound = 'sound/mecha/weapdestr.ogg'
+	/// Number of crit slots occupied on its Paper Doll location's 12-slot table.
+	var/crit_slots_used = 2
+	/// Heat generated when this equipment is fired/activated.
+	var/heat_cost = 0
 
 /obj/item/mecha_equipment/do_additional_pickup_checks(mob/user)
 	return do_mass_based_pickup_delay(user)

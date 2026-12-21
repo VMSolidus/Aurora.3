@@ -33,6 +33,48 @@
 	telecrystal_cost = 10
 	path = /obj/item/mecha_equipment/mounted_system/combat/missile
 
+/datum/uplink_item/item/exosuit_equipment/ammo_ballistic
+	name = "Exosuit 200-Round Ballistic Ammo Bin"
+	desc = "A 200-round external-loaded ballistic ammo bin for exosuit machine guns."
+	telecrystal_cost = 1
+	path = /obj/item/mech_ammo_bin/ballistic
+
+/datum/uplink_item/item/exosuit_equipment/ammo_ballistic_case
+	name = "CASE-Protected Ballistic Ammo Bin"
+	desc = "A 200-round ballistic ammo bin with CASE blast containment."
+	telecrystal_cost = 2
+	path = /obj/item/mech_ammo_bin/ballistic/case
+
+/datum/uplink_item/item/exosuit_equipment/ammo_missile
+	name = "Exosuit SRM-8 Missile Bin"
+	desc = "An 8-missile external-loaded bin for exosuit missile racks."
+	telecrystal_cost = 2
+	path = /obj/item/mech_ammo_bin/missile
+
+/datum/uplink_item/item/exosuit_equipment/ammo_missile_case
+	name = "CASE-Protected SRM-8 Missile Bin"
+	desc = "An 8-missile bin with CASE blast containment."
+	telecrystal_cost = 3
+	path = /obj/item/mech_ammo_bin/missile/case
+
+/datum/uplink_item/item/exosuit_equipment/heat_sink
+	name = "Exosuit Heat Sink"
+	desc = "A passive radiator assembly for dissipating exosuit heat."
+	telecrystal_cost = 1
+	path = /obj/item/mech_heat_sink
+
+/datum/uplink_item/item/exosuit_equipment/heat_sink_double
+	name = "Double Heat Sink"
+	desc = "A cryo-coolant heat sink with double thermal dissipation."
+	telecrystal_cost = 2
+	path = /obj/item/mech_heat_sink/double
+
+/datum/uplink_item/item/exosuit_equipment/xl_fusion
+	name = "XL-250 Fusion Reactor"
+	desc = "An Extra-Light 250-rated fusion reactor. Requires paired D-T fuel rods (included)."
+	telecrystal_cost = 6
+	path = /obj/item/cell/mecha/fusion_reactor/xl250
+
 // UTILITY //
 
 /datum/uplink_item/item/exosuit_equipment/mounted_tool

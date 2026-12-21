@@ -60,8 +60,11 @@
 /obj/item/mech_component/sensors/prebuild()
 	radio = new(src)
 	camera = new(src)
+	if(!mech_armor)
+		mech_armor = new(src)
 
 /obj/item/mech_component/sensors/update_components()
+	. = ..()
 	radio = locate() in src
 	camera = locate() in src
 	software = locate() in src
@@ -117,6 +120,8 @@
 	gender = NEUTER
 	var/list/installed_software = list()
 	var/max_installed_software = 2
+	var/tier = 1
+	var/equipment_delay_mult = 1
 
 /obj/item/mech_component/control_module/get_examine_text(mob/user, distance, is_adjacent, infix, suffix)
 	. = ..()

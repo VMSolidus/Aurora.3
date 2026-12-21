@@ -85,6 +85,26 @@
 		if(h_r_hand && (HARDPOINT_LEFT_HAND in arms.has_hardpoints))
 			install_system(new h_r_hand(src), HARDPOINT_RIGHT_HAND)
 
+	// Pre-load shot lockers for any ballistic weapons spawned on premade mechs.
+	for(var/hp in hardpoints)
+		var/obj/item/mecha_equipment/mounted_system/ms = hardpoints[hp]
+		if(!istype(ms))
+			continue
+		if(istype(ms.holding, /obj/item/gun/energy/mountedsmg/mech/ltl))
+			if(!get_max_ammo_count(MECH_AMMO_RUBBER) && length(shot_lockers) < max_shot_lockers)
+				var/obj/item/mech_ammo_bin/rubber/bin = new(src)
+				shot_lockers += bin
+		else if(istype(ms.holding, /obj/item/gun/energy/mountedsmg/mech))
+			if(!get_max_ammo_count(MECH_AMMO_BALLISTIC) && length(shot_lockers) < max_shot_lockers)
+				var/obj/item/mech_ammo_bin/ballistic/bin = new(src)
+				shot_lockers += bin
+		else if(istype(ms.holding, /obj/item/gun/launcher/mech/mountedrl))
+			if(!get_max_ammo_count(MECH_AMMO_MISSILE) && length(shot_lockers) < max_shot_lockers)
+				var/obj/item/mech_ammo_bin/missile/bin = new(src)
+				shot_lockers += bin
+	rebuild_crit_tables()
+	update_all_hardpoint_hud()
+
 /mob/living/heavy_vehicle/premade/random
 	name = "mismatched exosuit"
 	desc = "It seems to have been roughly thrown together and then spraypainted a single colour."

@@ -35,27 +35,39 @@
 		remove_head(dest)
 
 /mob/living/heavy_vehicle/proc/remove_arms(atom/dest)
-	if(!arms)
-		return
-
 	var/obj/structure/heavy_vehicle_frame/frame = dest
-
-	if(istype(frame))
-		frame.arms = arms
-
-	arms.forceMove(dest)
+	if(left_arm)
+		if(istype(frame))
+			frame.left_arm = left_arm
+		left_arm.forceMove(dest)
+	if(right_arm)
+		if(istype(frame))
+			frame.right_arm = right_arm
+		right_arm.forceMove(dest)
+	if(arms && arms != left_arm && arms != right_arm)
+		if(istype(frame))
+			frame.arms = arms
+		arms.forceMove(dest)
+	left_arm = null
+	right_arm = null
 	arms = null
 
 /mob/living/heavy_vehicle/proc/remove_legs(atom/dest)
-	if(!legs)
-		return
-
 	var/obj/structure/heavy_vehicle_frame/frame = dest
-
-	if(istype(frame))
-		frame.legs = legs
-
-	legs.forceMove(dest)
+	if(left_leg)
+		if(istype(frame))
+			frame.left_leg = left_leg
+		left_leg.forceMove(dest)
+	if(right_leg)
+		if(istype(frame))
+			frame.right_leg = right_leg
+		right_leg.forceMove(dest)
+	if(legs && legs != left_leg && legs != right_leg)
+		if(istype(frame))
+			frame.legs = legs
+		legs.forceMove(dest)
+	left_leg = null
+	right_leg = null
 	legs = null
 	update_propulsion_pass_flags()
 
@@ -105,6 +117,7 @@
 	H.holding = null
 
 	hud_elements -= module_to_forget
+	rebuild_crit_tables()
 	refresh_hud()
 	queue_icon_update()
 
@@ -156,6 +169,7 @@
 	system.hud_layerise()
 
 	hud_elements |= system
+	rebuild_crit_tables()
 	refresh_hud()
 	queue_icon_update()
 
@@ -208,6 +222,7 @@
 			pilot.client.screen -= system
 
 	hud_elements -= system
+	rebuild_crit_tables()
 	refresh_hud()
 	SSicon_update.add_to_queue(src)
 

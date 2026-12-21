@@ -33,7 +33,7 @@
 		/obj/item/cell/crap = 10,
 		/obj/item/cell/mecha = 10,
 		/obj/item/cell/super = 9,
-		/obj/item/cell/mecha/nuclear = 5,
+		/obj/item/cell/mecha/electric = 5,
 		/obj/item/cell/hyper = 1
 	)
 

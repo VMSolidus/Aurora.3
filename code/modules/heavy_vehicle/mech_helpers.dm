@@ -29,7 +29,25 @@
 		return
 
 
-	next_mecha_move = world.time + max(legs.move_delay, delay_modifier + (incorporeal_move ? legs.move_delay / 2 : legs.move_delay) + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope))
+	var/datum/mech_location/l_leg = paper_doll?[MECH_LOC_LEFT_LEG]
+	var/datum/mech_location/r_leg = paper_doll?[MECH_LOC_RIGHT_LEG]
+	var/legs_lost = (l_leg?.destroyed ? 1 : 0) + (r_leg?.destroyed ? 1 : 0)
+	if(legs_lost >= 2)
+		if(user)
+			to_chat(user, SPAN_WARNING("Both legs are destroyed! \The [src] is immobilized!"))
+		next_mecha_move = world.time + 15
+		return
+
+	var/l_tier = left_leg?.motivator ? left_leg.motivator.move_delay_reduction : 0
+	var/r_tier = right_leg?.motivator ? right_leg.motivator.move_delay_reduction : 0
+	var/tier_reduction = (left_leg && right_leg) ? ((l_tier + r_tier) / 2) : max(l_tier, r_tier)
+	var/base_delay = (left_leg && right_leg) ? ((left_leg.move_delay + right_leg.move_delay) / 2) : legs.move_delay
+	var/engine_ratio = clamp(get_tonnage() / max(1, get_engine_rating() / 4), 0.7, 1.5)
+	var/effective_move_delay = max(1, (base_delay - tier_reduction) * engine_ratio)
+	if(legs_lost == 1)
+		effective_move_delay *= 2
+	add_heat(1.5)
+	next_mecha_move = world.time + max(effective_move_delay, delay_modifier + (incorporeal_move ? effective_move_delay / 2 : effective_move_delay) + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope))
 	return TRUE
 
 /mob/living/heavy_vehicle/proc/can_turn(var/mob/user, delay_modifier)
@@ -63,7 +81,13 @@
 		return
 
 
-	next_mecha_turn = world.time + max(legs.move_delay, delay_modifier + legs.turn_delay + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope))
+	var/l_tier = left_leg?.motivator ? left_leg.motivator.move_delay_reduction : 0
+	var/r_tier = right_leg?.motivator ? right_leg.motivator.move_delay_reduction : 0
+	var/tier_reduction = (left_leg && right_leg) ? ((l_tier + r_tier) / 2) : max(l_tier, r_tier)
+	var/base_turn = (left_leg && right_leg) ? ((left_leg.turn_delay + right_leg.turn_delay) / 2) : legs.turn_delay
+	var/engine_ratio = clamp(get_tonnage() / max(1, get_engine_rating() / 4), 0.7, 1.5)
+	var/effective_turn_delay = max(1, (base_turn - tier_reduction) * engine_ratio)
+	next_mecha_turn = world.time + max(1, delay_modifier + effective_turn_delay + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope))
 	return TRUE
 
 /mob/living/heavy_vehicle/proc/can_strafe(var/mob/user, delay_modifier)
@@ -102,7 +126,20 @@
 			to_chat(user, SPAN_WARNING("The power indicator flashes briefly."))
 		return
 
-	next_mecha_move = world.time + max(legs.move_delay, delay_modifier + ((legs.move_delay + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope)) * legs.strafe_delay_modifier))
+	var/datum/mech_location/l_leg = paper_doll?[MECH_LOC_LEFT_LEG]
+	var/datum/mech_location/r_leg = paper_doll?[MECH_LOC_RIGHT_LEG]
+	if(l_leg?.destroyed || r_leg?.destroyed)
+		if(user)
+			to_chat(user, SPAN_WARNING("You cannot strafe with a destroyed leg!"))
+		next_mecha_move = world.time + 15
+		return
+
+	var/l_tier = left_leg?.motivator ? left_leg.motivator.move_delay_reduction : 0
+	var/r_tier = right_leg?.motivator ? right_leg.motivator.move_delay_reduction : 0
+	var/tier_reduction = (left_leg && right_leg) ? ((l_tier + r_tier) / 2) : max(l_tier, r_tier)
+	var/base_delay = (left_leg && right_leg) ? ((left_leg.move_delay + right_leg.move_delay) / 2) : legs.move_delay
+	var/effective_move_delay = max(1, base_delay - tier_reduction)
+	next_mecha_move = world.time + max(effective_move_delay, delay_modifier + ((effective_move_delay + (legs.damaged_delay * (legs.total_damage / legs.max_damage) * legs.damaged_delay_slope)) * legs.strafe_delay_modifier))
 	return TRUE
 
 /mob/living/heavy_vehicle/get_standard_pixel_x()
@@ -233,3 +270,78 @@
 	pixel_x = default_pixel_x
 	pixel_y = default_pixel_y
 	pixel_z = default_pixel_z
+
+/// Queues a Bitchin' Betty voice alarm clip with per-alarm cooldown and max queue length.
+/mob/living/heavy_vehicle/proc/queue_voice_alarm(var/sound_file, var/duration = 2 SECONDS, var/cooldown = 10 SECONDS, var/cooldown_key)
+	if(QDELETED(src) || stat == DEAD || !sound_file)
+		return FALSE
+
+	if(!cooldown_key)
+		cooldown_key = "[sound_file]"
+
+	if(voice_alarm_cooldowns && voice_alarm_cooldowns[cooldown_key] > world.time)
+		return FALSE
+
+	if(LAZYLEN(voice_alarm_queue) >= MAX_MECH_VOICE_QUEUE)
+		return FALSE
+
+	LAZYSET(voice_alarm_cooldowns, cooldown_key, world.time + cooldown)
+	LAZYADD(voice_alarm_queue, list(list("sound" = sound_file, "duration" = duration)))
+
+	if(!voice_alarm_playing)
+		play_next_voice_alarm()
+
+	return TRUE
+
+/// Plays the next queued voice alarm clip and schedules the subsequent one.
+/mob/living/heavy_vehicle/proc/play_next_voice_alarm()
+	if(QDELETED(src) || stat == DEAD || !LAZYLEN(voice_alarm_queue))
+		voice_alarm_playing = FALSE
+		voice_alarm_timer_id = null
+		return
+
+	var/list/entry = voice_alarm_queue[1]
+	voice_alarm_queue.Cut(1, 2)
+	voice_alarm_playing = TRUE
+
+	playsound(src, entry["sound"], 100, 0, falloff_exponent = (SOUND_FALLOFF_EXPONENT + 4))
+	voice_alarm_timer_id = addtimer(CALLBACK(src, PROC_REF(play_next_voice_alarm)), entry["duration"], TIMER_STOPPABLE)
+
+/// Stores pilot blood inside a closed cockpit until it is opened or ejected.
+/mob/living/heavy_vehicle/proc/store_cockpit_blood(var/amt, var/mob/living/carbon/human/donor)
+	if(!amt || !istype(donor))
+		return
+	stored_cockpit_blood += amt
+	stored_cockpit_blood_is_synth = donor.isSynthetic()
+	if(!stored_cockpit_blood_is_synth)
+		var/list/bdata = donor.get_blood_data()
+		if(islist(bdata))
+			stored_cockpit_blood_data = bdata
+
+/// Spills any pooled cockpit blood onto the turf when the hatch opens or the pilot ejects.
+/mob/living/heavy_vehicle/proc/spill_cockpit_blood()
+	if(stored_cockpit_blood <= 0)
+		return
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+
+	var/amount = stored_cockpit_blood
+	var/list/bdata = stored_cockpit_blood_data
+	var/is_synth = stored_cockpit_blood_is_synth
+	stored_cockpit_blood = 0
+	stored_cockpit_blood_data = null
+	stored_cockpit_blood_is_synth = FALSE
+
+	var/sourceless = is_synth ? COLOR_OIL : null
+	var/source_arg = is_synth ? null : bdata
+	blood_splatter(T, source_arg, large = (amount >= 10), sourceless_color = sourceless)
+
+	if(amount >= 30)
+		var/turf/front = get_step(T, dir)
+		if(front && !front.density)
+			blood_splatter(front, source_arg, large = TRUE, spray_dir = dir, sourceless_color = sourceless)
+
+	var/hatch_name = body ? body.hatch_descriptor : "cockpit"
+	var/fluid_name = is_synth ? "hydraulic fluid" : "blood"
+	visible_message(SPAN_DANGER("A pool of [fluid_name] spills out of \the [src]'s [hatch_name]!"))

@@ -212,3 +212,260 @@
 	time = 105 SECONDS
 	materials = list(MATERIAL_STEEL = 25000)
 	build_path = /obj/item/mech_component/propulsion/tracks
+
+/datum/design/item/mechfab/exosuit/ammo_ballistic
+	name = "Exosuit 200-Round Ballistic Ammo Bin"
+	time = 20 SECONDS
+	materials = list(MATERIAL_STEEL = 6000)
+	build_path = /obj/item/mech_ammo_bin/ballistic
+	req_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/ammo_rubber
+	name = "Exosuit 200-Round Rubber Ammo Bin"
+	time = 20 SECONDS
+	materials = list(MATERIAL_STEEL = 4000, MATERIAL_PLASTIC = 2000)
+	build_path = /obj/item/mech_ammo_bin/rubber
+	req_tech = list(TECH_COMBAT = 1, TECH_MATERIAL = 1)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/ammo_missile
+	name = "Exosuit SRM-8 Missile Bin"
+	time = 30 SECONDS
+	materials = list(MATERIAL_STEEL = 8000, MATERIAL_PHORON = 2000)
+	build_path = /obj/item/mech_ammo_bin/missile
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/ammo_grenade_frag
+	name = "Exosuit Frag Grenade Bin"
+	time = 25 SECONDS
+	materials = list(MATERIAL_STEEL = 6000, MATERIAL_PHORON = 1000)
+	build_path = /obj/item/mech_ammo_bin/grenade_frag
+	req_tech = list(TECH_COMBAT = 3, TECH_MATERIAL = 2)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/case_ballistic
+	name = "CASE-Protected Ballistic Ammo Bin"
+	time = 35 SECONDS
+	materials = list(MATERIAL_STEEL = 6000, MATERIAL_PHORON = 2500, MATERIAL_PLATINUM = 1500)
+	build_path = /obj/item/mech_ammo_bin/ballistic/case
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 4, TECH_ENGINEERING = 3)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/case_missile
+	name = "CASE-Protected SRM-8 Missile Bin"
+	time = 40 SECONDS
+	materials = list(MATERIAL_STEEL = 8000, MATERIAL_PHORON = 4000, MATERIAL_PLATINUM = 2000)
+	build_path = /obj/item/mech_ammo_bin/missile/case
+	req_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 4, TECH_ENGINEERING = 4)
+	category = "Exosuit (Ammunition)"
+
+/datum/design/item/mechfab/exosuit/actuator_t2
+	name = "Tier 2 Hydraulic Actuator"
+	build_path = /obj/item/robot_parts/robot_component/actuator/tier2
+	time = 20 SECONDS
+	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL = 2)
+	materials = list(MATERIAL_STEEL = 8000, MATERIAL_SILVER = 1000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/actuator_t3
+	name = "Tier 3 Servo-Actuator"
+	build_path = /obj/item/robot_parts/robot_component/actuator/tier3
+	time = 35 SECONDS
+	req_tech = list(TECH_ENGINEERING = 4, TECH_MATERIAL = 3, TECH_COMBAT = 2)
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_PLASTEEL = 4000, MATERIAL_GOLD = 2000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/actuator_t4
+	name = "Tier 4 Myomer Actuator"
+	build_path = /obj/item/robot_parts/robot_component/actuator/tier4
+	time = 50 SECONDS
+	req_tech = list(TECH_ENGINEERING = 5, TECH_MATERIAL = 5, TECH_COMBAT = 4)
+	materials = list(MATERIAL_PLASTEEL = 12000, MATERIAL_PLATINUM = 3000, MATERIAL_DIAMOND = 2000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/armor_t2
+	name = "Tier 2 Reinforced Exosuit Armor"
+	build_path = /obj/item/robot_parts/robot_component/armor/mech/tier2
+	time = 35 SECONDS
+	req_tech = list(TECH_MATERIAL = 2, TECH_ENGINEERING = 2)
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_PLASTEEL = 3000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/armor_t3
+	name = "Tier 3 Composite Exosuit Armor"
+	build_path = /obj/item/robot_parts/robot_component/armor/mech/tier3
+	time = 45 SECONDS
+	req_tech = list(TECH_MATERIAL = 4, TECH_COMBAT = 3)
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_PLASTEEL = 8000, MATERIAL_PLATINUM = 2000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/armor_t4
+	name = "Tier 4 Prototype Lamellar Armor"
+	build_path = /obj/item/robot_parts/robot_component/armor/mech/tier4
+	time = 60 SECONDS
+	req_tech = list(TECH_MATERIAL = 6, TECH_COMBAT = 5, TECH_ENGINEERING = 4)
+	materials = list(MATERIAL_PLASTEEL = 15000, MATERIAL_PLATINUM = 5000, MATERIAL_DIAMOND = 4000)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/control_t2
+	name = "Tier 2 Exosuit Control Module"
+	build_path = /obj/item/mech_component/control_module/tier2
+	time = 25 SECONDS
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	materials = list(MATERIAL_STEEL = 4000, MATERIAL_GLASS = 3000, MATERIAL_SILVER = 1500)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/control_t3
+	name = "Tier 3 Tactical Control Module"
+	build_path = /obj/item/mech_component/control_module/tier3
+	time = 40 SECONDS
+	req_tech = list(TECH_DATA = 4, TECH_COMBAT = 3)
+	materials = list(MATERIAL_STEEL = 5000, MATERIAL_GLASS = 4000, MATERIAL_GOLD = 2500)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/control_t4
+	name = "Tier 4 Neural-Link Control Module"
+	build_path = /obj/item/mech_component/control_module/tier4
+	time = 55 SECONDS
+	req_tech = list(TECH_DATA = 6, TECH_COMBAT = 5, TECH_ENGINEERING = 4)
+	materials = list(MATERIAL_PLASTEEL = 6000, MATERIAL_GOLD = 4000, MATERIAL_DIAMOND = 2500)
+	category = "Exosuit (Internal)"
+
+// --- Split Left/Right Limbs ---
+/datum/design/item/mechfab/exosuit/ripley_arm_left
+	name = "Left Powerloader Arm"
+	time = 25 SECONDS
+	materials = list(MATERIAL_STEEL = 6000)
+	build_path = /obj/item/mech_component/manipulators/powerloader/left
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/ripley_arm_right
+	name = "Right Powerloader Arm"
+	time = 25 SECONDS
+	materials = list(MATERIAL_STEEL = 6000)
+	build_path = /obj/item/mech_component/manipulators/powerloader/right
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/ripley_leg_left
+	name = "Left Powerloader Leg"
+	time = 30 SECONDS
+	materials = list(MATERIAL_STEEL = 6000)
+	build_path = /obj/item/mech_component/propulsion/powerloader/left
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/ripley_leg_right
+	name = "Right Powerloader Leg"
+	time = 30 SECONDS
+	materials = list(MATERIAL_STEEL = 6000)
+	build_path = /obj/item/mech_component/propulsion/powerloader/right
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/light_arm_left
+	name = "Left Light Exosuit Arm"
+	time = 25 SECONDS
+	materials = list(MATERIAL_STEEL = 5000, MATERIAL_PLASTIC = 2500)
+	build_path = /obj/item/mech_component/manipulators/light/left
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/light_arm_right
+	name = "Right Light Exosuit Arm"
+	time = 25 SECONDS
+	materials = list(MATERIAL_STEEL = 5000, MATERIAL_PLASTIC = 2500)
+	build_path = /obj/item/mech_component/manipulators/light/right
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/light_leg_left
+	name = "Left Light Exosuit Leg"
+	time = 30 SECONDS
+	materials = list(MATERIAL_STEEL = 5000, MATERIAL_PLASTIC = 2500)
+	build_path = /obj/item/mech_component/propulsion/light/left
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/light_leg_right
+	name = "Right Light Exosuit Leg"
+	time = 30 SECONDS
+	materials = list(MATERIAL_STEEL = 5000, MATERIAL_PLASTIC = 2500)
+	build_path = /obj/item/mech_component/propulsion/light/right
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/combat_arm_left
+	name = "Left Combat Exosuit Arm"
+	time = 45 SECONDS
+	materials = list(MATERIAL_STEEL = 7500, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500)
+	build_path = /obj/item/mech_component/manipulators/combat/left
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/combat_arm_right
+	name = "Right Combat Exosuit Arm"
+	time = 45 SECONDS
+	materials = list(MATERIAL_STEEL = 7500, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500)
+	build_path = /obj/item/mech_component/manipulators/combat/right
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/combat_leg_left
+	name = "Left Combat Exosuit Leg"
+	time = 50 SECONDS
+	materials = list(MATERIAL_STEEL = 7500, MATERIAL_URANIUM = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/propulsion/combat/left
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/combat_leg_right
+	name = "Right Combat Exosuit Leg"
+	time = 50 SECONDS
+	materials = list(MATERIAL_STEEL = 7500, MATERIAL_URANIUM = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/propulsion/combat/right
+	req_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 3)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/heavy_arm_left
+	name = "Left Heavy Combat Arm"
+	time = 55 SECONDS
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/manipulators/heavy/left
+	req_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 4)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/heavy_arm_right
+	name = "Right Heavy Combat Arm"
+	time = 55 SECONDS
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/manipulators/heavy/right
+	req_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 4)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/heavy_leg_left
+	name = "Left Heavy Combat Leg"
+	time = 60 SECONDS
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/propulsion/heavy/left
+	req_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 4)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/heavy_leg_right
+	name = "Right Heavy Combat Leg"
+	time = 60 SECONDS
+	materials = list(MATERIAL_STEEL = 10000, MATERIAL_URANIUM = 2500, MATERIAL_SILVER = 2500, MATERIAL_GOLD = 2500)
+	build_path = /obj/item/mech_component/propulsion/heavy/right
+	req_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 4)
+	category = "Exosuit (Limbs)"
+
+/datum/design/item/mechfab/exosuit/heat_sink
+	name = "Exosuit Heat Sink"
+	time = 15 SECONDS
+	materials = list(MATERIAL_STEEL = 3000, MATERIAL_SILVER = 1000)
+	build_path = /obj/item/mech_heat_sink
+	req_tech = list(TECH_ENGINEERING = 2, TECH_POWER = 2)
+	category = "Exosuit (Internal)"
+
+/datum/design/item/mechfab/exosuit/heat_sink_double
+	name = "Double Heat Sink"
+	time = 30 SECONDS
+	materials = list(MATERIAL_PLASTEEL = 4000, MATERIAL_SILVER = 2500, MATERIAL_PHORON = 1500)
+	build_path = /obj/item/mech_heat_sink/double
+	req_tech = list(TECH_ENGINEERING = 4, TECH_MATERIAL = 4, TECH_POWER = 3)
+	category = "Exosuit (Internal)"

@@ -20,17 +20,29 @@
 	else
 		return ..()
 
+/obj/item/mecha_equipment/mounted_system/combat/get_hardpoint_maptext()
+	if(heat_cost > 0 && owner)
+		return MAPTEXT_TINY_UNICODE("H:[round(owner.heat)]/[owner.max_heat]")
+	return ..()
+
+/obj/item/mecha_equipment/mounted_system/combat/get_hardpoint_status_value()
+	if(heat_cost > 0 && owner)
+		return clamp(owner.heat / max(1, owner.max_heat), 0, 1)
+	return ..()
+
 /obj/item/mecha_equipment/mounted_system/combat/taser
 	name = "mounted electrolaser carbine"
 	desc = "A dual fire mode electrolaser system connected to the exosuit's targetting system."
 	icon_state = "mecha_taser"
 	holding_type = /obj/item/gun/energy/taser/mounted/mech
+	heat_cost = 4
 
 /obj/item/mecha_equipment/mounted_system/combat/ion
 	name = "mounted ion rifle"
 	desc = "An exosuit-mounted ion rifle. Handle with care."
 	icon_state = "mecha_ion"
 	holding_type = /obj/item/gun/energy/rifle/ionrifle/mounted/mech
+	heat_cost = 10
 
 /obj/item/mecha_equipment/mounted_system/combat/laser
 	name = "\improper CH-PS \"Immolator\" laser"
@@ -38,6 +50,7 @@
 	icon_state = "mecha_laser"
 	restricted_hardpoints = list(HARDPOINT_LEFT_HAND, HARDPOINT_RIGHT_HAND)
 	holding_type = /obj/item/gun/energy/rifle/laser/mounted/mech
+	heat_cost = 10
 
 /obj/item/mecha_equipment/mounted_system/combat/smg
 	name = "mounted submachinegun"
@@ -65,12 +78,14 @@
 	desc = "A weapon for combat exosuits. The eZ-13 mk2 heavy pulse rifle shoots powerful pulse-based beams, capable of destroying structures."
 	icon_state = "pulse"
 	holding_type = /obj/item/gun/energy/pulse/mounted/mech
+	heat_cost = 14
 
 /obj/item/mecha_equipment/mounted_system/combat/xray
 	name = "xray gun"
 	desc = "A weapon for combat exosuits. Shoots armor penetrating xray beams."
 	icon_state = "mecha_xray"
 	holding_type = /obj/item/gun/energy/xray/mounted/mech
+	heat_cost = 16
 
 /obj/item/mecha_equipment/mounted_system/combat/blaster
 	name = "rapidfire blaster"
@@ -78,6 +93,7 @@
 	icon_state = "mecha_blaster"
 	holding_type = /obj/item/gun/energy/blaster/mounted/mech
 	restricted_hardpoints = list(HARDPOINT_LEFT_HAND, HARDPOINT_RIGHT_HAND)
+	heat_cost = 8
 
 /obj/item/mecha_equipment/mounted_system/combat/gauss
 	name = "heavy gauss cannon"
@@ -85,6 +101,7 @@
 	icon_state = "mecha_gauss"
 	holding_type = /obj/item/gun/energy/gauss/mounted/mech
 	restricted_hardpoints = list(HARDPOINT_LEFT_HAND, HARDPOINT_RIGHT_HAND)
+	heat_cost = 12
 
 /obj/item/gun/energy/taser/mounted/mech
 	use_external_power = TRUE
@@ -98,14 +115,47 @@
 
 /obj/item/gun/energy/mountedsmg/mech
 	max_shots = 30
+	self_recharge = FALSE
+	use_external_power = FALSE
+	var/ammo_type = MECH_AMMO_BALLISTIC
+	var/obj/item/mecha_equipment/mounted_equipment
 	firemodes = list(
 		list(mode_name = "semi-automatic", burst = 1, fire_delay = 0,    move_delay = null, burst_accuracy = null,                dispersion=list(0)),
 		list(mode_name = "3-round burst",  burst = 3, fire_delay = null, move_delay = 4,    burst_accuracy = list(0,-1,-1),       dispersion=list(0, 15, 15))
 	)
 
+/obj/item/gun/energy/mountedsmg/mech/proc/get_mech_owner()
+	if(istype(loc, /mob/living/heavy_vehicle))
+		return loc
+	if(istype(loc, /obj/item/mecha_equipment))
+		var/obj/item/mecha_equipment/eq = loc
+		return eq.owner
+	return null
+
+/obj/item/gun/energy/mountedsmg/mech/consume_next_projectile()
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	if(!mech || !mech.consume_ammo_bin(ammo_type, 1))
+		return null
+	mech.update_all_hardpoint_hud()
+	return new projectile_type(src)
+
+/obj/item/gun/energy/mountedsmg/mech/get_hardpoint_maptext()
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	var/cur = mech ? mech.get_ammo_count(ammo_type) : 0
+	var/max_a = mech ? mech.get_max_ammo_count(ammo_type) : 0
+	return MAPTEXT_TINY_UNICODE("[cur]/[max_a]")
+
+/obj/item/gun/energy/mountedsmg/mech/get_hardpoint_status_value()
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	var/max_a = mech ? mech.get_max_ammo_count(ammo_type) : 0
+	if(!max_a)
+		return 0
+	return mech.get_ammo_count(ammo_type) / max_a
+
 /obj/item/gun/energy/mountedsmg/mech/ltl
 	name = "mounted riot submachine gun"
 	projectile_type = /obj/projectile/bullet/pistol/rubber
+	ammo_type = MECH_AMMO_RUBBER
 
 /obj/item/gun/energy/rifle/laser/mounted/mech
 	use_external_power = TRUE
@@ -181,11 +231,20 @@
 	var/proj_gen_time = 100
 	var/max_proj = 3
 	var/proj = 3
+	var/ammo_type = MECH_AMMO_MISSILE
 
 	release_force = 0
 	throw_distance = 10
 
 	has_safety = FALSE
+
+/obj/item/gun/launcher/mech/proc/get_mech_owner()
+	if(istype(loc, /mob/living/heavy_vehicle))
+		return loc
+	if(istype(loc, /obj/item/mecha_equipment))
+		var/obj/item/mecha_equipment/eq = loc
+		return eq.owner
+	return null
 
 /obj/item/gun/launcher/mech/Initialize()
 	. = ..()
@@ -217,11 +276,12 @@
 	proj_gen_time = 500
 
 /obj/item/gun/launcher/mech/mountedrl/consume_next_projectile()
-	if(proj < 1) return null
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	if(!mech || !mech.consume_ammo_bin(MECH_AMMO_MISSILE, 1))
+		return null
+	mech.update_all_hardpoint_hud()
 	var/obj/item/missile/M = new (src)
 	M.primed = 1
-	proj--
-	addtimer(CALLBACK(src, PROC_REF(regen_proj)), proj_gen_time, TIMER_UNIQUE)
 	return M
 
 /obj/item/gun/launcher/mech/mountedgl
@@ -233,6 +293,7 @@
 	fire_sound = 'sound/weapons/grenadelaunch.ogg'
 
 	var/grenade_type = /obj/item/grenade/frag
+	ammo_type = MECH_AMMO_GRENADE_FRAG
 
 	release_force = 5
 	throw_distance = 7
@@ -241,23 +302,25 @@
 	proj_gen_time = 400
 
 /obj/item/gun/launcher/mech/mountedgl/consume_next_projectile()
-	if(proj < 1)
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	if(!mech || !mech.consume_ammo_bin(ammo_type, 1))
 		return null
+	mech.update_all_hardpoint_hud()
 	var/obj/item/grenade/g = new grenade_type(src)
 	g.det_time = 20
 	g.activate(null)
-	proj--
-	addtimer(CALLBACK(src, PROC_REF(regen_proj)), proj_gen_time, TIMER_UNIQUE)
 	return g
 
 /obj/item/gun/launcher/mech/mountedgl/fl
 	desc = "The SGL-6FL grenade launcher is designated to launch primed flashbangs."
 	grenade_type = /obj/item/grenade/flashbang
+	ammo_type = MECH_AMMO_GRENADE_FLASH
 	proj_gen_time = 200
 
 /obj/item/gun/launcher/mech/mountedgl/st
 	desc = "The SGL-6SG grenade launcher is designated to launch primed stinger grenades."
 	grenade_type = /obj/item/grenade/stinger
+	ammo_type = MECH_AMMO_GRENADE_STINGER
 	proj_gen_time = 200
 
 /obj/item/gun/launcher/mech/mountedgl/tg
@@ -279,7 +342,17 @@
 	proj_gen_time = 200
 
 /obj/item/gun/launcher/mech/get_hardpoint_maptext()
-	return MAPTEXT_TINY_UNICODE("[proj]/[max_proj]")
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	var/cur = mech ? mech.get_ammo_count(ammo_type) : 0
+	var/max_a = mech ? mech.get_max_ammo_count(ammo_type) : 0
+	return MAPTEXT_TINY_UNICODE("[cur]/[max_a]")
+
+/obj/item/gun/launcher/mech/get_hardpoint_status_value()
+	var/mob/living/heavy_vehicle/mech = get_mech_owner()
+	var/max_a = mech ? mech.get_max_ammo_count(ammo_type) : 0
+	if(!max_a)
+		return 0
+	return mech.get_ammo_count(ammo_type) / max_a
 
 /obj/item/gun/energy/get_hardpoint_maptext()
 	return MAPTEXT_TINY_UNICODE("[round(power_supply.charge / charge_cost)]/[max_shots]")

@@ -81,7 +81,7 @@
 	. = ..()
 
 /obj/item/mech_component/chassis/light/nuclear
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /obj/item/mech_component/chassis/light/cell
 	cell_type = /obj/item/cell/mecha

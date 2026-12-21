@@ -16,7 +16,11 @@
 
 	// Holders for the final product.
 	var/obj/item/mech_component/manipulators/arms
+	var/obj/item/mech_component/manipulators/left_arm
+	var/obj/item/mech_component/manipulators/right_arm
 	var/obj/item/mech_component/propulsion/legs
+	var/obj/item/mech_component/propulsion/left_leg
+	var/obj/item/mech_component/propulsion/right_leg
 	var/obj/item/mech_component/sensors/head
 	var/obj/item/mech_component/chassis/body
 	var/is_wired = 0
@@ -26,7 +30,7 @@
 
 /obj/structure/heavy_vehicle_frame/proc/set_colour(var/new_colour)
 	var/painted_component = FALSE
-	for(var/obj/item/mech_component/comp in list(body, arms, legs, head))
+	for(var/obj/item/mech_component/comp in list(body, arms, left_arm, right_arm, legs, left_leg, right_leg, head))
 		if(comp.set_colour(new_colour))
 			painted_component = TRUE
 	if(painted_component)
@@ -34,17 +38,27 @@
 
 /obj/structure/heavy_vehicle_frame/Destroy()
 	QDEL_NULL(arms)
+	QDEL_NULL(left_arm)
+	QDEL_NULL(right_arm)
 	QDEL_NULL(legs)
+	QDEL_NULL(left_leg)
+	QDEL_NULL(right_leg)
 	QDEL_NULL(head)
 	QDEL_NULL(body)
 	. = ..()
 
 /obj/structure/heavy_vehicle_frame/get_examine_text(mob/user, distance, is_adjacent, infix, suffix)
 	. = ..()
-	if(!arms)
-		. += SPAN_WARNING("It is missing some <a href='byond://?src=[REF(src)];info=manipulators'>manipulators</a>.")
-	if(!legs)
-		. += SPAN_WARNING("It is missing a means of <a href='byond://?src=[REF(src)];info=propulsion'>propulsion</a>.")
+	if(!arms && !(left_arm && right_arm))
+		if(!left_arm)
+			. += SPAN_WARNING("It is missing a left <a href='byond://?src=[REF(src)];info=manipulators'>manipulator</a>.")
+		if(!right_arm)
+			. += SPAN_WARNING("It is missing a right <a href='byond://?src=[REF(src)];info=manipulators'>manipulator</a>.")
+	if(!legs && !(left_leg && right_leg))
+		if(!left_leg)
+			. += SPAN_WARNING("It is missing a left <a href='byond://?src=[REF(src)];info=propulsion'>leg</a>.")
+		if(!right_leg)
+			. += SPAN_WARNING("It is missing a right <a href='byond://?src=[REF(src)];info=propulsion'>leg</a>.")
 	if(!head)
 		. += SPAN_WARNING("It is missing some <a href='byond://?src=[REF(src)];info=sensors'>sensors</a>.")
 	if(!body)
@@ -96,12 +110,24 @@
 	else
 		density = FALSE
 	if(head)
-		AddOverlays(get_mech_image("[head.icon_state]", head.on_mech_icon, head.color, MECH_HEAD_LAYER))
-		AddOverlays(get_mech_image("[head.icon_state]_eyes", head.on_mech_icon, null, EYE_GLOW_LAYER))
-	if(arms)
-		AddOverlays(get_mech_image(arms.icon_state, arms.on_mech_icon, arms.color, MECH_ARM_LAYER))
-	if(legs)
-		AddOverlays(get_mech_image(legs.icon_state, legs.on_mech_icon, legs.color, MECH_LEG_LAYER))
+		AddOverlays(get_mech_image("[head.icon_state]", head.on_mech_icon, get_mech_component_damage_color(head), MECH_HEAD_LAYER, get_mech_component_damage_key(head)))
+		var/eye_colour = get_mech_eye_damage_color(head)
+		if(eye_colour != MECH_EYES_DISABLED)
+			AddOverlays(get_mech_image("[head.icon_state]_eyes", head.on_mech_icon, eye_colour, EYE_GLOW_LAYER))
+	if(left_arm || right_arm)
+		if(left_arm)
+			AddOverlays(get_mech_limb_image(left_arm.icon_state, left_arm.on_mech_icon, get_mech_component_damage_color(left_arm), MECH_ARM_LAYER, MECH_LOC_LEFT_ARM, get_mech_component_damage_key(left_arm)))
+		if(right_arm)
+			AddOverlays(get_mech_limb_image(right_arm.icon_state, right_arm.on_mech_icon, get_mech_component_damage_color(right_arm), MECH_ARM_LAYER, MECH_LOC_RIGHT_ARM, get_mech_component_damage_key(right_arm)))
+	else if(arms)
+		AddOverlays(get_mech_image(arms.icon_state, arms.on_mech_icon, get_mech_component_damage_color(arms), MECH_ARM_LAYER, get_mech_component_damage_key(arms)))
+	if(left_leg || right_leg)
+		if(left_leg)
+			AddOverlays(get_mech_limb_image(left_leg.icon_state, left_leg.on_mech_icon, get_mech_component_damage_color(left_leg), MECH_LEG_LAYER, MECH_LOC_LEFT_LEG, get_mech_component_damage_key(left_leg)))
+		if(right_leg)
+			AddOverlays(get_mech_limb_image(right_leg.icon_state, right_leg.on_mech_icon, get_mech_component_damage_color(right_leg), MECH_LEG_LAYER, MECH_LOC_RIGHT_LEG, get_mech_component_damage_key(right_leg)))
+	else if(legs)
+		AddOverlays(get_mech_image(legs.icon_state, legs.on_mech_icon, get_mech_component_damage_color(legs), MECH_LEG_LAYER, get_mech_component_damage_key(legs)))
 	if(density != opacity)
 		set_opacity(density)
 
@@ -118,7 +144,11 @@
 			is_reinforced = 0
 			return
 
-		var/to_remove = tgui_input_list(user, "Which component would you like to remove?", "Remove Component", list(arms, body, legs, head))
+		var/list/removable = list()
+		for(var/obj/item/mech_component/part in list(left_arm, right_arm, arms, body, left_leg, right_leg, legs, head))
+			if(part)
+				removable |= part
+		var/to_remove = tgui_input_list(user, "Which component would you like to remove?", "Remove Component", removable)
 
 		if(!to_remove)
 			to_chat(user, SPAN_WARNING("There are no components to remove.."))
@@ -127,10 +157,18 @@
 		if(uninstall_component(to_remove, user))
 			if(to_remove == arms)
 				arms = null
+			else if(to_remove == left_arm)
+				left_arm = null
+			else if(to_remove == right_arm)
+				right_arm = null
 			else if(to_remove == body)
 				body = null
 			else if(to_remove == legs)
 				legs = null
+			else if(to_remove == left_leg)
+				left_leg = null
+			else if(to_remove == right_leg)
+				right_leg = null
 			else if(to_remove == head)
 				head = null
 
@@ -141,7 +179,9 @@
 	else if(attacking_item.tool_behaviour == TOOL_SCREWDRIVER)
 
 		// Check for basic components.
-		if(!(arms && legs && head && body))
+		var/has_arms = (arms || (left_arm && right_arm))
+		var/has_legs = (legs || (left_leg && right_leg))
+		if(!(has_arms && has_legs && head && body))
 			to_chat(user, SPAN_WARNING("There are still parts missing from \the [src]."))
 			return
 
@@ -163,7 +203,7 @@
 				to_chat(user, SPAN_WARNING("\The [src] has no internal reinforcement!"))
 			return
 
-		if(is_reinforced < FRAME_REINFORCED_WELDED || is_wired < FRAME_WIRED_ADJUSTED || !(arms && legs && head && body) || QDELETED(src) || QDELETED(user))
+		if(is_reinforced < FRAME_REINFORCED_WELDED || is_wired < FRAME_WIRED_ADJUSTED || !((arms || (left_arm && right_arm)) && (legs || (left_leg && right_leg)) && head && body) || QDELETED(src) || QDELETED(user))
 			return
 
 		// We're all done. Finalize the mech and pass the frame to the new system.
@@ -172,7 +212,11 @@
 		playsound(user.loc, 'sound/items/Screwdriver.ogg', 100, 1)
 
 		arms = null
+		left_arm = null
+		right_arm = null
 		legs = null
+		left_leg = null
+		right_leg = null
 		head = null
 		body = null
 		qdel(src)
@@ -259,24 +303,68 @@
 			to_chat(user, SPAN_WARNING("Not enough fuel!"))
 			return
 	// Installing basic components.
-	else if(istype(attacking_item,/obj/item/mech_component/manipulators))
-		if(arms)
-			to_chat(user, SPAN_WARNING("\The [src] already has manipulators installed."))
-			return
-		if(install_component(attacking_item, user))
-			if(arms)
-				attacking_item.dropInto(loc)
+	else if(istype(attacking_item, /obj/item/mech_component/manipulators))
+		var/obj/item/mech_component/manipulators/arm_part = attacking_item
+		var/target_side = arm_part.limb_side
+		if(!target_side)
+			if(!left_arm && !right_arm)
+				target_side = tgui_input_list(user, "Install on which arm?", "Install Manipulator", list("Left Arm" = MECH_LOC_LEFT_ARM, "Right Arm" = MECH_LOC_RIGHT_ARM))
+				if(target_side == "Left Arm")
+					target_side = MECH_LOC_LEFT_ARM
+				else if(target_side == "Right Arm")
+					target_side = MECH_LOC_RIGHT_ARM
+				else
+					return
+			else if(!left_arm)
+				target_side = MECH_LOC_LEFT_ARM
+			else if(!right_arm)
+				target_side = MECH_LOC_RIGHT_ARM
+		if(target_side == MECH_LOC_LEFT_ARM)
+			if(left_arm)
+				to_chat(user, SPAN_WARNING("\The [src] already has a left arm installed."))
 				return
-			arms = attacking_item
-	else if(istype(attacking_item,/obj/item/mech_component/propulsion))
-		if(legs)
-			to_chat(user, SPAN_WARNING("\The [src] already has a propulsion system installed."))
-			return
-		if(install_component(attacking_item, user))
-			if(legs)
-				attacking_item.dropInto(loc)
+			if(install_component(arm_part, user))
+				left_arm = arm_part
+		else if(target_side == MECH_LOC_RIGHT_ARM)
+			if(right_arm)
+				to_chat(user, SPAN_WARNING("\The [src] already has a right arm installed."))
 				return
-			legs = attacking_item
+			if(install_component(arm_part, user))
+				right_arm = arm_part
+		else
+			to_chat(user, SPAN_WARNING("\The [src] already has both arms installed."))
+			return
+	else if(istype(attacking_item, /obj/item/mech_component/propulsion))
+		var/obj/item/mech_component/propulsion/leg_part = attacking_item
+		var/target_side = leg_part.limb_side
+		if(!target_side)
+			if(!left_leg && !right_leg)
+				target_side = tgui_input_list(user, "Install on which leg?", "Install Propulsion", list("Left Leg" = MECH_LOC_LEFT_LEG, "Right Leg" = MECH_LOC_RIGHT_LEG))
+				if(target_side == "Left Leg")
+					target_side = MECH_LOC_LEFT_LEG
+				else if(target_side == "Right Leg")
+					target_side = MECH_LOC_RIGHT_LEG
+				else
+					return
+			else if(!left_leg)
+				target_side = MECH_LOC_LEFT_LEG
+			else if(!right_leg)
+				target_side = MECH_LOC_RIGHT_LEG
+		if(target_side == MECH_LOC_LEFT_LEG)
+			if(left_leg)
+				to_chat(user, SPAN_WARNING("\The [src] already has a left leg installed."))
+				return
+			if(install_component(leg_part, user))
+				left_leg = leg_part
+		else if(target_side == MECH_LOC_RIGHT_LEG)
+			if(right_leg)
+				to_chat(user, SPAN_WARNING("\The [src] already has a right leg installed."))
+				return
+			if(install_component(leg_part, user))
+				right_leg = leg_part
+		else
+			to_chat(user, SPAN_WARNING("\The [src] already has both legs installed."))
+			return
 	else if(istype(attacking_item,/obj/item/mech_component/sensors))
 		if(head)
 			to_chat(user, SPAN_WARNING("\The [src] already has a sensor array installed."))

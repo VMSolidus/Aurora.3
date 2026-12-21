@@ -492,7 +492,7 @@
 		if(35)
 			new_item = new /obj/item/sarcophagus_key(src.loc)
 		if(36)
-			new_item = new /obj/item/cell/mecha/phoron/alien
+			new_item = new /obj/item/cell/mecha/fusion_reactor(src.loc)
 		if(37)
 			new_item = new /obj/item/mecha_equipment/crisis_drone/alien
 		if(38)

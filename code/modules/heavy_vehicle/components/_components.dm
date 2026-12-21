@@ -23,6 +23,12 @@
 
 	/// Half of the baseline chance that attempting to use these arms will create sparks. Actual chance is twice this since the motivator damage contributes to the ratio.
 	var/spark_chance_ratio = 50
+	/// Path to Bitchin' Betty voiceline played when this component is destroyed.
+	var/betty_destroyed_sound = 'sound/mecha/critdestr.ogg'
+	/// Number of crit slots occupied on the Paper Doll location's 12-slot table.
+	var/crit_slots_used = 2
+	/// Per-location armor plating installed on this component.
+	var/obj/item/robot_parts/robot_component/armor/mech/mech_armor
 
 /obj/item/mech_component/feedback_hints(mob/user, distance, is_adjacent)
 	. += ..()
@@ -38,6 +44,10 @@
 
 /obj/item/mech_component/do_additional_pickup_checks(mob/user)
 	return do_mass_based_pickup_delay(user)
+
+/obj/item/mech_component/Destroy()
+	QDEL_NULL(mech_armor)
+	. = ..()
 
 /obj/item/mech_component/get_effective_mass()
 	. = ..()
@@ -90,9 +100,64 @@
 	return 1
 
 /obj/item/mech_component/proc/update_component_damage()
+	var/old_damage_state = damage_state
+	var/old_burn_dominant = (burn_damage > brute_damage)
 	total_damage = brute_damage + burn_damage
 	if(total_damage > max_damage) total_damage = max_damage
 	damage_state = clamp(round((total_damage/max_damage) * 4), MECH_COMPONENT_DAMAGE_UNDAMAGED, MECH_COMPONENT_DAMAGE_DAMAGED_TOTAL)
+	if(damage_state != old_damage_state || (burn_damage > brute_damage) != old_burn_dominant)
+		on_damage_visual_change()
+	if(damage_state > old_damage_state && istype(loc, /mob/living/heavy_vehicle))
+		var/list/alarm_data = get_damage_alarm_sound(damage_state)
+		if(alarm_data)
+			var/mob/living/heavy_vehicle/mech = loc
+			mech.queue_voice_alarm(alarm_data[1], alarm_data[2], 12 SECONDS)
+
+/// Returns list(sound_file, duration) for a component-specific damage alarm tier, or null.
+/obj/item/mech_component/proc/get_damage_alarm_sound(var/damage_tier)
+	return null
+
+/obj/item/mech_component/chassis/get_damage_alarm_sound(var/damage_tier)
+	switch(damage_tier)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_BAD)
+			return list('sound/mecha/betty_hull_damaged.ogg', 2.2 SECONDS)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_TOTAL)
+			return list('sound/mecha/betty_hull_critical.ogg', 1.9 SECONDS)
+	return null
+
+/obj/item/mech_component/sensors/get_damage_alarm_sound(var/damage_tier)
+	switch(damage_tier)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_BAD)
+			return list('sound/mecha/betty_sensors_damaged.ogg', 2.1 SECONDS)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_TOTAL)
+			return list('sound/mecha/betty_sensors_critical.ogg', 2.1 SECONDS)
+	return null
+
+/obj/item/mech_component/manipulators/get_damage_alarm_sound(var/damage_tier)
+	switch(damage_tier)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_BAD)
+			return list('sound/mecha/betty_arms_damaged.ogg', 2.4 SECONDS)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_TOTAL)
+			return list('sound/mecha/betty_arms_critical.ogg', 2.0 SECONDS)
+	return null
+
+/obj/item/mech_component/propulsion/get_damage_alarm_sound(var/damage_tier)
+	switch(damage_tier)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_BAD)
+			return list('sound/mecha/betty_legs_damaged.ogg', 2.2 SECONDS)
+		if(MECH_COMPONENT_DAMAGE_DAMAGED_TOTAL)
+			return list('sound/mecha/betty_legs_critical.ogg', 2.3 SECONDS)
+	return null
+
+/// Refreshes the parent mech or frame appearance when this component crosses a damage visual threshold.
+/obj/item/mech_component/proc/on_damage_visual_change()
+	if(istype(loc, /mob/living/heavy_vehicle))
+		var/mob/living/heavy_vehicle/mech = loc
+		mech.update_icon()
+		mech.update_damage_visuals()
+	else if(istype(loc, /obj/structure/heavy_vehicle_frame))
+		var/obj/structure/heavy_vehicle_frame/frame = loc
+		frame.update_icon()
 
 /obj/item/mech_component/proc/ready_to_install()
 	return 1
@@ -122,13 +187,46 @@
 	if(!damageable_components.len) return
 	var/obj/item/robot_parts/robot_component/RC = pick(damageable_components)
 	if(RC.take_damage(brute, burn))
-		playsound(src, 'sound/mecha/internaldmgalarm.ogg', 100, 0, falloff_exponent = (SOUND_FALLOFF_EXPONENT+4))
-		playsound(src, 'sound/mecha/critdestr.ogg', 100, 0, falloff_exponent = (SOUND_FALLOFF_EXPONENT+4))
+		if(istype(loc, /mob/living/heavy_vehicle))
+			var/mob/living/heavy_vehicle/mech = loc
+			mech.queue_voice_alarm('sound/mecha/betty_internal_damage.ogg', 2.2 SECONDS, 10 SECONDS)
+			mech.queue_voice_alarm('sound/mecha/betty_critical_damage.ogg', 1.9 SECONDS, 15 SECONDS)
+		else
+			playsound(src, 'sound/mecha/betty_internal_damage.ogg', 100, 0, falloff_exponent = (SOUND_FALLOFF_EXPONENT+4))
+			playsound(src, 'sound/mecha/betty_critical_damage.ogg', 100, 0, falloff_exponent = (SOUND_FALLOFF_EXPONENT+4))
 		spark(src, 8)
+		if(istype(RC, /obj/item/robot_parts/robot_component/actuator))
+			spray_hydraulic_fluid()
 		qdel(RC)
 		update_components()
 
+/// Sprays pressurized hydraulic fluid (oil) in a directional jet when an actuator ruptures.
+/obj/item/mech_component/proc/spray_hydraulic_fluid()
+	var/turf/origin = get_turf(src)
+	if(!origin)
+		return
+
+	var/atom/source_atom = istype(loc, /mob/living/heavy_vehicle) ? loc : src
+	source_atom.visible_message(SPAN_DANGER("Pressurized hydraulic fluid sprays violently from \the [source_atom]'s ruptured [name] actuators!"))
+	playsound(origin, 'sound/mecha/hydraulic.ogg', 100, 1)
+
+	blood_splatter(origin, null, large = TRUE, sourceless_color = COLOR_OIL)
+	var/spray_dir = pick(GLOB.alldirs)
+	var/turf/spray_turf = origin
+	for(var/i in 1 to 3)
+		spray_turf = get_step(spray_turf, spray_dir)
+		if(!istype(spray_turf) || (spray_turf.density && spray_turf.opacity))
+			break
+		blood_splatter(spray_turf, null, large = (i == 1), spray_dir = spray_dir, sourceless_color = COLOR_OIL)
+
 /obj/item/mech_component/attackby(obj/item/attacking_item, mob/user)
+	if(istype(attacking_item, /obj/item/robot_parts/robot_component/armor/mech))
+		if(mech_armor)
+			to_chat(user, SPAN_WARNING("\The [src] already has armor plating installed."))
+			return
+		if(install_component(attacking_item, user))
+			mech_armor = attacking_item
+		return
 	if(attacking_item.tool_behaviour == TOOL_SCREWDRIVER)
 		if(contents.len)
 			var/obj/item/removed = pick(contents)
@@ -145,9 +243,26 @@
 	if(attacking_item.tool_behaviour == TOOL_CABLECOIL)
 		repair_burn_generic(attacking_item, user)
 		return
+	if(istype(attacking_item, /obj/item/stack/material))
+		var/obj/item/stack/material/metal_stack = attacking_item
+		if(!brute_damage)
+			to_chat(user, SPAN_NOTICE("\The [src]'s internal structure is intact."))
+			return
+		if(metal_stack.get_amount() < 1)
+			return
+		user.visible_message(SPAN_NOTICE("\The [user] begins reinforcing \the [src]'s internal structure with \the [metal_stack]..."))
+		if(!do_after(user, 3 SECONDS, src))
+			return
+		if(QDELETED(metal_stack) || QDELETED(src) || !metal_stack.use(1))
+			return
+		repair_brute_damage(30)
+		to_chat(user, SPAN_NOTICE("You repair \the [src]'s internal structure using \the [metal_stack]."))
+		playsound(user.loc, 'sound/items/Ratchet.ogg', 50, TRUE)
+		return
 	return ..()
 
 /obj/item/mech_component/proc/update_components()
+	mech_armor = locate() in src
 	return
 
 /obj/item/mech_component/proc/repair_brute_generic(obj/item/weldingtool/WT, var/mob/user)

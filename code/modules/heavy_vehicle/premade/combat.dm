@@ -87,7 +87,7 @@
 	cell_type = /obj/item/cell/mecha
 
 /obj/item/mech_component/chassis/combat/nuclear
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /mob/living/heavy_vehicle/premade/combat/tcaf
 	name = "\improper Vigilance combat exosuit"

@@ -15,12 +15,32 @@
 		BIO = ARMOR_BIO_RESISTANT,
 		RAD = ARMOR_RAD_MINOR
 	)
+	var/list/flat_armor = list(
+		MELEE = 2,
+		BULLET = 2,
+		LASER = 2,
+		ENERGY = 1,
+		BOMB = 3,
+		BIO = 0,
+		RAD = 0
+	)
+	var/list/percent_armor = list(
+		MELEE = 20,
+		BULLET = 15,
+		LASER = 15,
+		ENERGY = 10,
+		BOMB = 15,
+		BIO = 50,
+		RAD = 10
+	)
+	var/deflection_chance = 3
+	/// Base chassis tonnage class in tons.
+	var/tonnage = 50
 
 	var/mech_health = 600
 	var/obj/item/robot_parts/robot_component/diagnosis_unit/diagnostics
 	var/obj/item/cell/mecha/cell
 	var/cell_type = /obj/item/cell/mecha
-	var/obj/item/robot_parts/robot_component/armor/mech/mech_armor
 	var/obj/structure/machinery/portable_atmospherics/canister/air_supply
 	var/datum/gas_mixture/cockpit
 	var/pilot_offset_x = 0
@@ -49,7 +69,7 @@
 
 /obj/item/mech_component/chassis/Initialize()
 	. = ..()
-	AddComponent(/datum/component/armor, armor, ARMOR_TYPE_STANDARD|ARMOR_TYPE_EXOSUIT)
+	AddComponent(/datum/component/armor/mech, armor, ARMOR_TYPE_STANDARD|ARMOR_TYPE_EXOSUIT, FALSE, flat_armor, percent_armor)
 	if(isnull(pilot_positions))
 		pilot_positions = list(
 			list(
@@ -66,15 +86,14 @@
 	air_supply = new /obj/structure/machinery/portable_atmospherics/canister/air(src)
 
 /obj/item/mech_component/chassis/update_components()
+	. = ..()
 	diagnostics = locate() in src
 	cell =        locate() in src
-	mech_armor =  locate() in src
 	air_supply =  locate() in src
 
 /obj/item/mech_component/chassis/Destroy()
 	QDEL_NULL(cell)
 	QDEL_NULL(diagnostics)
-	QDEL_NULL(mech_armor)
 	QDEL_NULL(air_supply)
 	. = ..()
 
@@ -142,6 +161,8 @@
 
 /obj/item/mech_component/chassis/prebuild()
 	diagnostics = new(src)
+	if(!mech_armor)
+		mech_armor = new(src)
 	if(cell_type)
 		cell = new cell_type(src)
 		cell.charge = cell.maxcharge

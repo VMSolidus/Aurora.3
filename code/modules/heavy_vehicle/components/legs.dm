@@ -39,6 +39,8 @@
 	var/hover = FALSE // Can this leg allow you to easily travel z-levels?
 	/// Low obstacles this propulsion can step or hover over.
 	var/obstacle_pass_flags = PASSTABLE | PASSRAILING
+	/// Optional side restriction (MECH_LOC_LEFT_LEG, MECH_LOC_RIGHT_LEG, or null for universal).
+	var/limb_side = null
 
 /obj/item/mech_component/propulsion/Destroy()
 	QDEL_NULL(motivator)
@@ -68,7 +70,14 @@
 	return motivator
 
 /obj/item/mech_component/propulsion/update_components()
+	. = ..()
 	motivator = locate() in src
+
+/obj/item/mech_component/propulsion/prebuild()
+	if(!motivator)
+		motivator = new(src)
+	if(!mech_armor)
+		mech_armor = new(src)
 
 /obj/item/mech_component/propulsion/attackby(obj/item/attacking_item, mob/user)
 	if(istype(attacking_item, /obj/item/robot_parts/robot_component/actuator))
@@ -79,9 +88,6 @@
 		install_component(attacking_item, user)
 	else
 		return ..()
-
-/obj/item/mech_component/propulsion/prebuild()
-	motivator = new(src)
 
 /obj/item/mech_component/propulsion/proc/can_move_on(var/turf/location, var/turf/target_loc)
 	if(!istype(location))

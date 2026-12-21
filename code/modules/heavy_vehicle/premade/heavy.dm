@@ -63,7 +63,7 @@
 	has_hardpoints = list(HARDPOINT_BACK)
 	power_use = 500
 
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /obj/item/mech_component/chassis/heavy/prebuild()
 	. = ..()
@@ -73,4 +73,4 @@
 	cell_type = /obj/item/cell/mecha
 
 /obj/item/mech_component/chassis/heavy/nuclear
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor

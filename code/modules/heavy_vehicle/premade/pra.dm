@@ -64,7 +64,7 @@
 	power_use = 250
 
 /obj/item/mech_component/chassis/pra_egg/nuclear
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /obj/item/mech_component/chassis/pra_egg/prebuild()
 	. = ..()
@@ -103,7 +103,7 @@
 	cockpit_hatch_size = 40
 	cockpit_pilot_damage_multiplier = 0.5
 
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /obj/item/mech_component/chassis/pra_egg/armored/prebuild()
 	. = ..()

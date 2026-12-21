@@ -328,40 +328,16 @@
 	origin_tech = list(TECH_POWER = 4)
 
 /obj/item/cell/mecha
-	name = "power core"
+	name = "electric engine"
+	desc = "A standard rechargeable battery pack for exosuits."
 	origin_tech = list(TECH_POWER = 2)
 	icon_state = "core"
 	w_class = WEIGHT_CLASS_BULKY
 	maxcharge = 20000
 	matter = list(MATERIAL_STEEL = 20000, MATERIAL_GLASS = 10000)
-
-/obj/item/cell/mecha/nuclear
-	name = "nuclear power core"
-	origin_tech = list(TECH_POWER = 3, TECH_MATERIAL = 3)
-	icon_state = "nuclear_core"
-	maxcharge = 30000
-	matter = list(MATERIAL_STEEL = 20000, MATERIAL_GLASS = 10000, MATERIAL_URANIUM = 10000)
-
-	/// Nuclear mecha cores recharges 5% every one minute
-	self_charge_percentage = 5
-
-/obj/item/cell/mecha/phoron
-	name = "phoron power core"
-	origin_tech = list(TECH_POWER = 5, TECH_MATERIAL = 5)
-	icon_state = "phoron_core"
-	maxcharge = 50000
-	matter = list(MATERIAL_STEEL = 20000, MATERIAL_GLASS = 10000, MATERIAL_PHORON = 5000)
-
-	/// Phoron mecha cores recharges 10% every one minute
-	self_charge_percentage = 10
-
-/obj/item/cell/mecha/phoron/alien
-	name = "anomalous power core"
-	origin_tech = list(TECH_POWER = 9, TECH_MATERIAL = 9)
-	icon_state = "alien_power_cell"
-	desc = "A mercurial gem gleaming with anomalous white light. Pale, cold flames dance along its surface, which crackle with static charge upon touching any object."
-
-/obj/item/cell/mecha/phoron/alien/Initialize()
-	. = ..()
-	maxcharge *= rand(0.75, 1.25)
-	self_charge_percentage *= rand(0.75, 1.25)
+	/// BattleTech-style engine rating affecting speed and baseline cooling.
+	var/engine_rating = 150
+	/// Tonnage contributed by this engine to the mech's total weight.
+	var/engine_tonnage = 8
+	/// Number of crit slots occupied in the Torso 12-slot table.
+	var/crit_slots_used = 2

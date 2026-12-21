@@ -145,6 +145,8 @@
 				temp_system.afterattack(A,ruser,adj,params)
 				if(mounted_gun)
 					mounted_gun.accuracy_user_override = null
+				if(ME?.heat_cost > 0)
+					add_heat(ME.heat_cost)
 			if(system_moved) //We are using a proxy system that may not have logging like mech equipment does
 				log_admin("used [temp_system] targetting [A]", user, src.loc)
 			//Mech equipment subtypes can add further click delays
@@ -152,7 +154,10 @@
 			if(ME != null)
 				ME = selected_system
 				extra_delay = ME.equipment_delay
-			setClickCooldown(arms ? arms.action_delay + extra_delay : 15 + extra_delay)
+			var/delay_mult = head?.software ? head.software.equipment_delay_mult : 1
+			var/arm_reduction = arms?.motivator ? arms.motivator.action_delay_reduction : 0
+			var/base_delay = arms ? max(2, arms.action_delay - arm_reduction) : 15
+			setClickCooldown(max(2, round((base_delay + extra_delay) * delay_mult)))
 			if(system_moved)
 				temp_system.forceMove(selected_system)
 			return
@@ -165,8 +170,8 @@
 		D.TryToSwitchState(user)
 		return
 	else if(adj)
-		var/melee_damage = arms.melee_damage
-		var/attack_delay = arms.action_delay
+		var/melee_damage = arms.melee_damage + (arms.motivator ? arms.motivator.melee_damage_bonus : 0)
+		var/attack_delay = max(2, arms.action_delay - (arms.motivator ? arms.motivator.action_delay_reduction : 0))
 		SEND_SIGNAL(user, COMSIG_MECH_MELEE_ATTACK, src, &melee_damage, &attack_delay)
 		setClickCooldown(max(1, attack_delay))
 		playsound(src.loc, arms.punch_sound, 45 + 25 * (melee_damage / 50), -1 )
@@ -284,6 +289,7 @@
 
 	if(istype(pod) && !pod.eject_person(src))
 		return
+	spill_cockpit_blood()
 	user.forceMove(get_turf(src))
 	remove_pilot(user)
 
@@ -597,6 +603,101 @@
 	return ..()
 
 /mob/living/heavy_vehicle/attackby(obj/item/attacking_item, mob/user)
+	if(user.a_intent != I_HURT && istype(attacking_item, /obj/item/robot_parts/robot_component/armor/mech))
+		if(!maintenance_protocols)
+			to_chat(user, SPAN_WARNING("Armor bays remain locked while maintenance protocols are disabled."))
+			return
+		var/list/armor_targets = list()
+		for(var/loc_id in paper_doll)
+			var/datum/mech_location/loc_datum = paper_doll[loc_id]
+			var/obj/item/mech_component/comp = location_to_component(loc_id)
+			if(comp && !comp.mech_armor && !loc_datum.destroyed)
+				armor_targets[loc_datum.name] = comp
+		if(!length(armor_targets))
+			to_chat(user, SPAN_WARNING("All intact locations on \the [src] already have armor plating installed."))
+			return
+		var/chosen_name = tgui_input_list(user, "Install armor plating on which location?", "Install Locational Armor", armor_targets)
+		var/obj/item/mech_component/target_comp = armor_targets[chosen_name]
+		if(!target_comp || !CanInteract(user, GLOB.physical_state))
+			return
+		if(target_comp.install_component(attacking_item, user))
+			target_comp.mech_armor = attacking_item
+			rebuild_crit_tables()
+			update_mech_deflection()
+		return
+
+	if(user.a_intent != I_HURT && istype(attacking_item, /obj/item/mech_heat_sink))
+		if(!maintenance_protocols)
+			to_chat(user, SPAN_WARNING("Internal heat sink bays remain locked while maintenance protocols are disabled."))
+			return
+		if(length(heat_sinks) >= max_heat_sinks)
+			to_chat(user, SPAN_WARNING("\The [src] cannot accommodate any more heat sinks."))
+			return
+		var/obj/item/mech_heat_sink/new_hs = attacking_item
+		var/list/valid_locs = list()
+		for(var/loc_id in paper_doll)
+			var/datum/mech_location/loc_datum = paper_doll[loc_id]
+			if(!loc_datum.destroyed)
+				valid_locs[loc_datum.name] = loc_id
+		if(!length(valid_locs))
+			return
+		var/chosen_loc_name = tgui_input_list(user, "Install \the [new_hs] in which location?", "Install Heat Sink", valid_locs)
+		var/chosen_loc_id = valid_locs[chosen_loc_name]
+		if(!chosen_loc_id || !CanInteract(user, GLOB.physical_state))
+			return
+		if(user.unEquip(new_hs))
+			new_hs.forceMove(src)
+			new_hs.stored_location = chosen_loc_id
+			heat_sinks += new_hs
+			rebuild_crit_tables()
+			playsound(src, 'sound/items/Screwdriver.ogg', 50, TRUE)
+			to_chat(user, SPAN_NOTICE("You install \the [new_hs] in \the [src]'s [chosen_loc_name]."))
+		return
+
+	if(user.a_intent != I_HURT && istype(attacking_item, /obj/item/mech_ammo_bin))
+		if(user in pilots)
+			to_chat(user, SPAN_WARNING("You cannot load shot lockers from inside the cockpit!"))
+			return
+		var/obj/item/mech_ammo_bin/new_bin = attacking_item
+		if(length(shot_lockers) >= max_shot_lockers)
+			var/obj/item/mech_ammo_bin/empty_bin = null
+			for(var/obj/item/mech_ammo_bin/existing in shot_lockers)
+				if(existing.rounds <= 0)
+					empty_bin = existing
+					break
+			if(!empty_bin)
+				to_chat(user, SPAN_WARNING("\The [src]'s shot lockers are full."))
+				return
+			user.visible_message(SPAN_NOTICE("\The [user] swaps an empty ammo bin in \the [src]'s shot locker..."))
+			if(!do_after(user, 2 SECONDS, src))
+				return
+			shot_lockers -= empty_bin
+			empty_bin.forceMove(get_turf(src))
+		var/list/valid_locs = list()
+		for(var/loc_id in paper_doll)
+			var/datum/mech_location/loc_datum = paper_doll[loc_id]
+			if(!loc_datum.destroyed)
+				valid_locs[loc_datum.name] = loc_id
+		if(!length(valid_locs))
+			to_chat(user, SPAN_WARNING("\The [src] has no intact locations to load an ammo bin into."))
+			return
+		var/chosen_loc_name = tgui_input_list(user, "Load \the [new_bin] into which location's shot locker?", "Load Shot Locker", valid_locs)
+		var/chosen_loc_id = valid_locs[chosen_loc_name]
+		if(!chosen_loc_id)
+			return
+		user.visible_message(SPAN_NOTICE("\The [user] begins loading \the [new_bin] into \the [src]'s [chosen_loc_name] shot locker..."))
+		if(!do_after(user, 2 SECONDS, src))
+			return
+		if(user.unEquip(new_bin))
+			new_bin.forceMove(src)
+			new_bin.stored_location = chosen_loc_id
+			shot_lockers += new_bin
+			rebuild_crit_tables()
+			update_all_hardpoint_hud()
+			playsound(src, 'sound/weapons/reloads/hmg_reload1.ogg', 50, TRUE)
+			to_chat(user, SPAN_NOTICE("You load \the [new_bin] into \the [src]'s [chosen_loc_name] shot locker."))
+		return
+
 	if(user.a_intent != I_HURT && istype(attacking_item, /obj/item/mecha_equipment))
 		if(hardpoints_locked)
 			to_chat(user, SPAN_WARNING("Hardpoint system access is disabled."))
@@ -686,26 +787,43 @@
 					dismantle()
 				return
 			else if(attacking_item.tool_behaviour == TOOL_WELDER)
-				if(!getBruteLoss())
+				var/obj/item/weldingtool/WT = attacking_item
+				if(!WT.isOn())
+					to_chat(user, SPAN_WARNING("Turn \the [WT] on, first."))
 					return
-				var/list/damaged_parts = list()
-				for(var/obj/item/mech_component/MC in list(arms, legs, body, head))
-					if(MC && MC.brute_damage)
-						damaged_parts += MC
-				var/obj/item/mech_component/to_fix = tgui_input_list(user, "Which component would you like to fix?", "Fix Component", damaged_parts)
-				if(CanInteract(user, GLOB.physical_state) && !QDELETED(to_fix) && (to_fix in src) && to_fix.brute_damage)
-					to_fix.repair_brute_generic(attacking_item, user)
+				var/list/damaged_locs = list()
+				var/has_internal_damage = FALSE
+				for(var/loc_id in paper_doll)
+					var/datum/mech_location/loc_datum = paper_doll[loc_id]
+					if(loc_datum.destroyed)
+						continue
+					if(loc_datum.armor < loc_datum.max_armor)
+						damaged_locs[loc_datum.name] = loc_datum
+					else if(loc_datum.structure < loc_datum.max_structure)
+						has_internal_damage = TRUE
+				if(!length(damaged_locs))
+					if(has_internal_damage || getBruteLoss())
+						to_chat(user, SPAN_WARNING("External armor is intact, but internal structure is damaged. Fully disassemble \the [src] to repair internal structure with metal sheets and wiring."))
+					else
+						to_chat(user, SPAN_NOTICE("\The [src]'s external armor is intact."))
+					return
+				var/chosen_name = tgui_input_list(user, "Which location's external armor would you like to repair?", "Repair External Armor", damaged_locs)
+				var/datum/mech_location/to_fix = damaged_locs[chosen_name]
+				if(!to_fix || !CanInteract(user, GLOB.physical_state))
+					return
+				to_chat(user, SPAN_NOTICE("You start welding \the [src]'s [to_fix.name] external armor."))
+				while(to_fix.armor < to_fix.max_armor)
+					if(!do_after(user, 2 SECONDS, src, DO_DEFAULT | DO_USER_UNIQUE_ACT | DO_SHOW_PROGRESS))
+						return
+					if(!WT.use(0, user))
+						return
+					to_fix.armor = min(to_fix.max_armor, to_fix.armor + 20)
+					playsound(user.loc, 'sound/items/Welder.ogg', 25, TRUE)
+				to_chat(user, SPAN_NOTICE("You finish repairing \the [src]'s [to_fix.name] external armor."))
 				return
 			else if(attacking_item.tool_behaviour == TOOL_CABLECOIL)
-				if(!getFireLoss())
-					return
-				var/list/damaged_parts = list()
-				for(var/obj/item/mech_component/MC in list(arms, legs, body, head))
-					if(MC && MC.burn_damage)
-						damaged_parts += MC
-				var/obj/item/mech_component/to_fix = tgui_input_list(user, "Which component would you like to fix?", "Fix Component", damaged_parts)
-				if(CanInteract(user, GLOB.physical_state) && !QDELETED(to_fix) && (to_fix in src) && to_fix.burn_damage)
-					to_fix.repair_burn_generic(attacking_item, user)
+				if(getFireLoss())
+					to_chat(user, SPAN_WARNING("Internal wiring cannot be repaired while \the [src] is assembled. Disassemble \the [src] and target the damaged component directly."))
 				return
 			else if(attacking_item.tool_behaviour == TOOL_CROWBAR)
 				if(!maintenance_protocols)
@@ -796,6 +914,8 @@
 	hatch_closed = !hatch_closed
 	playsound(loc, hatch_closed ? 'sound/effects/metal_close.ogg' : 'sound/effects/air_seal.ogg', 75, 1)
 	to_chat(user, SPAN_NOTICE("You [hatch_closed ? "close" : "open"] the [body.hatch_descriptor]."))
+	if(!hatch_closed)
+		spill_cockpit_blood()
 	hud_open.update_icon()
 	update_icon()
 	return

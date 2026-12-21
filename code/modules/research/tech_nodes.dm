@@ -302,8 +302,18 @@ GLOBAL_LIST_INIT(tech_nodes, init_tech_nodes())
 	icon = "battery-full"
 	unlocked_designs = list(
 		/datum/design/item/powercell/hyper,
+		/datum/design/item/powercell/mecha/std200,
+		/datum/design/item/powercell/mecha/std250,
+		/datum/design/item/powercell/mecha/std300,
+		/datum/design/item/powercell/mecha/ic,
+		/datum/design/item/powercell/mecha/ic240,
 		/datum/design/item/powercell/mecha/nuclear,
-		/datum/design/item/powercell/mecha/phoron,
+		/datum/design/item/powercell/mecha/nuclear280,
+		/datum/design/item/powercell/mecha/fusion,
+		/datum/design/item/powercell/mecha/fusion_std300,
+		/datum/design/item/powercell/mecha/fusion_xl200,
+		/datum/design/item/powercell/mecha/fusion_xl250,
+		/datum/design/item/powercell/mecha/fusion_xl300,
 		/datum/design/item/tool/power_cell_backpack,
 		/datum/design/item/tool/recharger_backpack,
 		/datum/design/circuit/machine/smes_cell
@@ -669,10 +679,18 @@ GLOBAL_LIST_INIT(tech_nodes, init_tech_nodes())
 		/datum/design/item/mechfab/exosuit/ripley_torso,
 		/datum/design/item/mechfab/exosuit/ripley_arms,
 		/datum/design/item/mechfab/exosuit/ripley_legs,
+		/datum/design/item/mechfab/exosuit/ripley_arm_left,
+		/datum/design/item/mechfab/exosuit/ripley_arm_right,
+		/datum/design/item/mechfab/exosuit/ripley_leg_left,
+		/datum/design/item/mechfab/exosuit/ripley_leg_right,
 		/datum/design/item/mechfab/exosuit/light_head,
 		/datum/design/item/mechfab/exosuit/light_torso,
 		/datum/design/item/mechfab/exosuit/light_arms,
 		/datum/design/item/mechfab/exosuit/light_legs,
+		/datum/design/item/mechfab/exosuit/light_arm_left,
+		/datum/design/item/mechfab/exosuit/light_arm_right,
+		/datum/design/item/mechfab/exosuit/light_leg_left,
+		/datum/design/item/mechfab/exosuit/light_leg_right,
 		/datum/design/item/mechfab/exosuit/spider,
 		/datum/design/item/mechfab/exosuit/spider/heavy,
 		/datum/design/item/mechfab/exosuit/hover_legs,
@@ -779,10 +797,18 @@ GLOBAL_LIST_INIT(tech_nodes, init_tech_nodes())
 		/datum/design/item/mechfab/exosuit/combat_torso,
 		/datum/design/item/mechfab/exosuit/combat_arms,
 		/datum/design/item/mechfab/exosuit/combat_legs,
+		/datum/design/item/mechfab/exosuit/combat_arm_left,
+		/datum/design/item/mechfab/exosuit/combat_arm_right,
+		/datum/design/item/mechfab/exosuit/combat_leg_left,
+		/datum/design/item/mechfab/exosuit/combat_leg_right,
 		/datum/design/item/mechfab/exosuit/heavy_head,
 		/datum/design/item/mechfab/exosuit/heavy_torso,
 		/datum/design/item/mechfab/exosuit/heavy_arms,
 		/datum/design/item/mechfab/exosuit/heavy_legs,
+		/datum/design/item/mechfab/exosuit/heavy_arm_left,
+		/datum/design/item/mechfab/exosuit/heavy_arm_right,
+		/datum/design/item/mechfab/exosuit/heavy_leg_left,
+		/datum/design/item/mechfab/exosuit/heavy_leg_right,
 		/datum/design/circuit/exosuit/weapons,
 		/datum/design/circuit/exosuit_upgrade/remote,
 		/datum/design/circuit/exosuit_upgrade/remote/penal,
@@ -811,6 +837,83 @@ GLOBAL_LIST_INIT(tech_nodes, init_tech_nodes())
 		/datum/design/item/mechfab/exosuit_equipment/smoke,
 		/datum/design/item/mechfab/exosuit_equipment/mechshields,
 		/datum/design/item/mechfab/exosuit_equipment/phazon
+	)
+
+/datum/tech_node/robotics/mech_tiers_2
+	id = "mech_tiers_2"
+	name = "Exosuit Component Engineering (Tier 2)"
+	desc = "Upgraded hydraulic actuators, reinforced armor plating, and expanded exosuit control modules."
+	branch = "Robotics & Exosuits"
+	tier = 2
+	cost = 3600
+	prereq_ids = list("mech_utility")
+	icon = "cogs"
+	unlocked_designs = list(
+		/datum/design/item/mechfab/exosuit/actuator_t2,
+		/datum/design/item/mechfab/exosuit/armor_t2,
+		/datum/design/item/mechfab/exosuit/control_t2,
+		/datum/design/item/mechfab/exosuit/heat_sink
+	)
+
+/datum/tech_node/robotics/mech_tiers_3
+	id = "mech_tiers_3"
+	name = "Exosuit Component Engineering (Tier 3)"
+	desc = "High-torque servo-actuators, composite armor plating, and military-grade tactical control suites."
+	branch = "Robotics & Exosuits"
+	tier = 3
+	cost = 6800
+	prereq_ids = list("mech_tiers_2")
+	icon = "cogs"
+	unlocked_designs = list(
+		/datum/design/item/mechfab/exosuit/actuator_t3,
+		/datum/design/item/mechfab/exosuit/armor_t3,
+		/datum/design/item/mechfab/exosuit/control_t3,
+		/datum/design/item/mechfab/exosuit/heat_sink_double
+	)
+
+/datum/tech_node/robotics/mech_tiers_4
+	id = "mech_tiers_4"
+	name = "Prototype Exosuit Systems (Tier 4)"
+	desc = "Artificial-muscle myomer bundles, lamellar combat plating, and neural-link control modules."
+	branch = "Robotics & Exosuits"
+	tier = 4
+	cost = 11500
+	prereq_ids = list("mech_tiers_3", "mech_combat")
+	icon = "microchip"
+	unlocked_designs = list(
+		/datum/design/item/mechfab/exosuit/actuator_t4,
+		/datum/design/item/mechfab/exosuit/armor_t4,
+		/datum/design/item/mechfab/exosuit/control_t4
+	)
+
+/datum/tech_node/robotics/mech_ordnance
+	id = "mech_ordnance"
+	name = "Exosuit Shot Lockers & Munitions"
+	desc = "External-loaded ammunition bins for exosuit ballistic weapons, grenade launchers, and missile racks."
+	branch = "Robotics & Exosuits"
+	tier = 3
+	cost = 5200
+	prereq_ids = list("mech_combat")
+	icon = "bomb"
+	unlocked_designs = list(
+		/datum/design/item/mechfab/exosuit/ammo_ballistic,
+		/datum/design/item/mechfab/exosuit/ammo_rubber,
+		/datum/design/item/mechfab/exosuit/ammo_grenade_frag,
+		/datum/design/item/mechfab/exosuit/ammo_missile
+	)
+
+/datum/tech_node/robotics/mech_case
+	id = "mech_case"
+	name = "Cellular Ammunition Storage Equipment (CASE)"
+	desc = "Phoron-platinum blast-containment ammo bins that vent cook-off explosions safely away from the mech and pilot."
+	branch = "Robotics & Exosuits"
+	tier = 4
+	cost = 8400
+	prereq_ids = list("mech_ordnance")
+	icon = "shield-alt"
+	unlocked_designs = list(
+		/datum/design/item/mechfab/exosuit/case_ballistic,
+		/datum/design/item/mechfab/exosuit/case_missile
 	)
 
 /datum/tech_node/medical/basics

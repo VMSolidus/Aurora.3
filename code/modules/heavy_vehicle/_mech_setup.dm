@@ -41,3 +41,35 @@ GLOBAL_LIST_EMPTY(mecha_damage_overlay_cache)
 #define MECH_POWER_OFF 0
 #define MECH_POWER_TRANSITION 1
 #define MECH_POWER_ON 2
+
+// Directional armor multipliers
+#define MECH_ARMOR_DIR_FRONT 1.4
+#define MECH_ARMOR_DIR_SIDE 1.0
+#define MECH_ARMOR_DIR_REAR 0.25
+#define MECH_MAX_DEFLECTION_CHANCE 15
+
+// Paper Doll locations
+#define MECH_LOC_TORSO "torso"
+#define MECH_LOC_HEAD "head"
+#define MECH_LOC_LEFT_ARM "left_arm"
+#define MECH_LOC_RIGHT_ARM "right_arm"
+#define MECH_LOC_LEFT_LEG "left_leg"
+#define MECH_LOC_RIGHT_LEG "right_leg"
+
+// 12-slot crit table markers
+#define MECH_CRIT_SLOTS 12
+#define MECH_CRIT_FREE "free_space"
+#define MECH_CRIT_PILOT "pilot"
+
+// Mech ammo bin types
+#define MECH_AMMO_BALLISTIC "ballistic"
+#define MECH_AMMO_RUBBER "rubber"
+#define MECH_AMMO_MISSILE "missile"
+#define MECH_AMMO_GRENADE_FRAG "grenade_frag"
+#define MECH_AMMO_GRENADE_FLASH "grenade_flash"
+#define MECH_AMMO_GRENADE_STINGER "grenade_stinger"
+#define MECH_AMMO_GRENADE_TEAR "grenade_tear"
+#define MECH_AMMO_GRENADE_SMOKE "grenade_smoke"
+
+// Max queued voice alarms per mech to avoid long delayed backlogs.
+#define MAX_MECH_VOICE_QUEUE 4

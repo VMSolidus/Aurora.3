@@ -95,7 +95,7 @@
 	cell_type = /obj/item/cell/mecha
 
 /obj/item/mech_component/chassis/ripley/nuclear
-	cell_type = /obj/item/cell/mecha/nuclear
+	cell_type = /obj/item/cell/mecha/nuclear_reactor
 
 /obj/item/mech_component/chassis/ripley/Initialize()
 	pilot_positions = list(
